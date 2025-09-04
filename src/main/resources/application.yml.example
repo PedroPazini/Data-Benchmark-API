@@ -1,0 +1,45 @@
+server:
+  port: 8080
+spring:
+  datasource: # Can change for the DB of your preference
+    url: jdbc:mysql://{DB_HOST}:{DB_PORT}/{DB_NAME}
+    username: {DB_USER}
+    password: {DB_PASSWORD}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    hibernate:
+      ddl-auto: validate # options: validate | update | create | create-drop
+    show-sql: true # Logs SQL statements in console (useful for debugging).
+    open-in-view: false # Avoids lazy loading outside transactions.
+    properties:
+      hibernate:
+        jdbc.batch_size: {BATCH_SIZE} # Number of SQL statements Hibernate will group together in a single batch. Example: 200
+        order_inserts: true # Groups similar statements together for efficiency.
+        order_updates: true # Groups similar statements together for efficiency.
+        jdbc.batch_versioned_data: true # Allows batching for entities with version fields (optimistic locking).
+        dialect: {HIBERNATE_DIALECT} # e.g., org.hibernate.dialect.MySQL8Dialect
+      hikari:
+        minimumIdle: {MINIMUM_CONNECTIONS_ACTIVE} # Minimum number of idle connections kept alive. Example: 10
+        maximumPoolSize: {POOL_CONNECTIONS} # Max number of active connections in pool. Example: 40
+        idleTimeout: {CONNECTION_IDLE_TIMEOUT} # Time (ms) before an idle connection is closed. Example: 300000
+        maxLifetime: {CONNECTION_MAX_LIFETIME} # Max lifetime (ms) of a connection before being closed & recreated. Example: 1800000
+        connectionInitSql: select 1; # SQL run when a connection is created (here, just testing with select 1).
+        data-source-properties:
+          characterEncoding: UTF-8 # Ensures DB connection uses UTF-8.
+  servlet:
+    sql:
+      init:
+        mode: embedded # Whether to run SQL initialization scripts (schema.sql, data.sql).
+    devtools:
+      restart:
+        enabled: true # Hot reload for local development (should not be used in prod)
+
+# Exposes metrics at /actuator/prometheus for Prometheus scraping
+management:
+  endpoints:
+    web:
+      exposure:
+        include: ["prometheus"] # Decides which actuator endpoints are exposed. Here, only Prometheus.
+  endpoint:
+    prometheus:
+      enabled: true # Enables Prometheus endpoint.
